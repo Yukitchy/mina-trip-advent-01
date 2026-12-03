@@ -44,7 +44,7 @@ function drawMap(){const seen=DOORS.filter(d=>ADV.isOpen(d.n)&&d.xy),pts=[],name
  const pins=[...new Map(seen.map(d=>[d.place,d])).values()];
  document.getElementById('map').innerHTML=`<svg viewBox="0 0 1000 520">${base}
  ${pts.length>1?`<path class=route d="M${pts.map(p=>p.join(',')).join('L')}"/>`:''}
- ${pins.map(d=>`<g class="pin${d.n===fresh?' new':''}"><circle cx=${d.xy[0]} cy=${d.xy[1]} r=9 /><text x=${d.xy[0]} y=${d.xy[1]} dx="0.9em" dy="${d.place==='Osaka'?'1.2em':d.place==='Kyoto'?'-0.4em':'0.35em'}">${d.place}</text></g>`).join('')}</svg>`}
+ ${pins.map(d=>`<g class="pin${d.n===fresh?' new':''}"><circle cx=${d.xy[0]} cy=${d.xy[1]} r=9 /><text x=${d.xy[0]} y=${d.xy[1]} ${d.place==='Tokyo'?'text-anchor=end dx="-0.9em"':'dx="0.9em"'} dy="${d.place==='Osaka'?'1.2em':d.place==='Kyoto'?'-0.4em':'0.35em'}">${d.place}</text></g>`).join('')}</svg>`}
 function render(){if(!base)return;drawMap();const t=DOORS[ADV.day-1],o=ADV.isOpen(t.n),c=document.getElementById('clue');
  document.getElementById('k').textContent=`${DOORS.filter(d=>ADV.isOpen(d.n)).length} of ${DOORS.length} found. ${ADV.daysLeft()-1} days until we fly.`;
  c.innerHTML=o?`<em>Clue ${t.n} · ${t.place}</em><h2>${t.title}</h2><img src="../img/${t.img}.jpg" alt=""><p>${t.line}</p><p class=credit>Photo: <a href="${t.credit.url}" target=_blank>${t.credit.by}</a>, ${t.credit.lic}</p>`
