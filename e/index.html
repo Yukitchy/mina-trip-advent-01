@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta property=og:type content=website><meta property=og:title content="E · Daily story — Japan 2027"><meta property=og:url content="https://yukitchy.github.io/mina-trip-advent-01/e/"><meta property=og:image content="https://yukitchy.github.io/mina-trip-advent-01/shots/og-e.jpg"><meta name=twitter:card content=summary_large_image>
+<title>E · Daily story — Japan 2027</title><link rel=icon href=../favicon.png><link rel=stylesheet href=../shared/base.css>
+<style>
+body{background:#111;color:#fff}
+.cover{position:relative;min-height:calc(100vh - 37px);display:flex;flex-direction:column;justify-content:flex-end;padding:40px;overflow:hidden}
+.cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.cover::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#000c)}
+.cover>*:not(img){position:relative;z-index:1}
+.cover small{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.cover h1{font:400 clamp(56px,9vw,120px)/.9 var(--serif);margin:10px 0 18px}
+.cover h1 i{color:#F7B5A6}
+.play{align-self:flex-start;display:flex;align-items:center;gap:12px;padding:14px 22px 14px 16px;background:#fff;color:var(--ink);border-radius:40px;font-weight:600}
+.play::before{content:'';border-left:12px solid var(--red);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.bubbles{display:flex;gap:14px;overflow-x:auto;margin-top:32px;padding-bottom:4px;scrollbar-width:none}
+.bubbles button{flex:none;width:64px;text-align:center;font-size:11px;color:#fffc}
+.bubbles span{display:block;width:64px;height:64px;border-radius:50%;background:#333 center/cover;border:2px solid #fff6;margin-bottom:6px}
+.bubbles .now span{border:3px solid var(--red);box-shadow:0 0 0 2px #111 inset}
+.bubbles .lock{opacity:.45;cursor:default}
+.bubbles .lock span{background:#2a2a2a}
+.view{position:fixed;inset:0;z-index:70;background:#000;display:none}
+.view.on{display:block}
+.view .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 7s linear forwards}
+@keyframes kb{to{transform:scale(1.08)}}
+.view .bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
+.view .bars i{flex:1;height:3px;border-radius:2px;background:#fff5;overflow:hidden}
+.view .bars i.done{background:#fff}
+.view .bars i.cur::after{content:'';display:block;height:100%;background:#fff;animation:bar 7s linear forwards}
+@keyframes bar{from{width:0}to{width:100%}}
+.view .txt{position:absolute;left:0;right:0;bottom:0;padding:120px 28px 40px;background:linear-gradient(transparent,#000d);max-width:760px}
+.view em{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#F7B5A6;font-style:normal}
+.view h2{font:400 clamp(40px,6vw,72px)/1 var(--serif);margin:8px 0 10px}
+.view p{font-size:17px;max-width:520px}
+.view .credit{color:#fffa;margin-top:12px}.view .credit a{color:#fffa}
+.view .clue{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:32px;background:var(--red)}
+.view .clue h2{max-width:640px}
+.view .clue p{margin:18px auto 0;opacity:.85}
+.view .x{position:absolute;top:26px;right:16px;z-index:3;font-size:28px;line-height:1;color:#fff}
+.view .nav{position:absolute;top:40px;bottom:0;width:35%;z-index:1}.nav.l{left:0}.nav.r{right:0}
+@media(max-width:600px){.cover{padding:24px 18px}.view .txt{padding:100px 20px 32px}}
+</style></head><body>
+<section class=cover id=cover></section>
+<div class=view id=view></div>
+<script src=../shared/data.js></script><script src=../shared/preview.js></script>
+<script>
+const C=document.getElementById('cover'),V=document.getElementById('view');let seq=[],at=0,tm;
+function render(){const t=DOORS[ADV.day-1],last=[...DOORS].reverse().find(d=>ADV.isOpen(d.n))||DOORS[0];
+ C.innerHTML=`<img src="../img/${last.img}.jpg" alt=""><small>Japan · Spring 2027 · ${ADV.daysLeft()} days to go</small><h1>Chapter ${t.n}<br><i>is ready.</i></h1>
+ <button class=play id=play>${ADV.isOpen(t.n)?'Watch again':"Watch today's story"}</button>
+ <div class=bubbles>${DOORS.map(d=>{const ok=d.n<=ADV.day;return `<button class="${d.n===ADV.day&&!ADV.isOpen(d.n)?'now':ok?'':'lock'}" data-n=${d.n} ${ok?'':'disabled'}><span style="${ADV.isOpen(d.n)?`background-image:url(../img/${d.img}.jpg)`:''}"></span>${ok?(ADV.isOpen(d.n)?d.place:'Today'):ADV.fmt(d.unlock)}</button>`}).join('')}</div>`;
+ document.getElementById('play').onclick=()=>play(t.n)}
+C.onclick=e=>{const b=e.target.closest('.bubbles button');if(b&&!b.disabled)play(+b.dataset.n)};
+function play(n){seq=DOORS.filter(d=>d.n<=ADV.day);at=seq.findIndex(d=>d.n===n);V.classList.add('on');frame()}
+function frame(clue){clearTimeout(tm);const d=seq[at];if(!d){close();return}
+ const bars=`<div class=bars>${seq.map((s,i)=>`<i class="${i<at?'done':i===at?'cur':''}"></i>`).join('')}</div><button class=x aria-label=Close>×</button>`;
+ if(!ADV.isOpen(d.n)){V.innerHTML=bars.replace(' cur','')+`<div class=clue><em>Today's clue</em><h2>“${d.hint}”</h2><p>Make a guess, then tap to see.</p></div>`;
+  V.querySelector('.clue').onclick=()=>{ADV.open(d.n);frame()};V.querySelector('.x').onclick=close;return}
+ V.innerHTML=bars+`<img class=ph src="../img/${d.img}.jpg" alt=""><div class=txt><em>Chapter ${d.n} · ${d.place}</em><h2>${d.title}</h2><p>${d.line}</p><p class=credit>Photo: <a href="${d.credit.url}" target=_blank>${d.credit.by}</a>, ${d.credit.lic}</p></div><button class="nav l"></button><button class="nav r"></button>`;
+ V.querySelector('.x').onclick=close;V.querySelector('.l').onclick=()=>{at=Math.max(0,at-1);frame()};V.querySelector('.r').onclick=()=>{at++;frame()};
+ tm=setTimeout(()=>{at++;frame()},7000)}
+function close(){clearTimeout(tm);V.classList.remove('on');render()}
+addEventListener('keydown',e=>{if(!V.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight'){at++;frame()}if(e.key==='ArrowLeft'){at=Math.max(0,at-1);frame()}});
+render();ADV.on(render);
+</script></body></html>

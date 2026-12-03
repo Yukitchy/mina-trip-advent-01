@@ -1,0 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
+:root{--ink:#1B1A18;--sub:#6B675F;--line:#E4E0D8;--paper:#FAF8F4;--red:#D23F2A;--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.devbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:8px 16px;background:#1B1A18;color:#fff;font-size:13px}
+.devbar b{font-weight:600;color:#F3B6A8;letter-spacing:.04em}
+.devbar input{flex:1;max-width:260px;accent-color:var(--red)}
+.devbar output{min-width:56px;font-variant-numeric:tabular-nums}
+.devbar button{padding:4px 10px;border:1px solid #555;border-radius:4px;font-size:12px}
+.credit{font-size:12px;color:var(--sub)}
+.credit a{color:var(--sub)}
+@media(max-width:600px){.devbar .pl{display:none}.devbar{gap:10px;padding:8px 12px}}

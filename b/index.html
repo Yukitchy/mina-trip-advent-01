@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta property=og:type content=website><meta property=og:title content="B · The map fills in — Japan 2027"><meta property=og:url content="https://yukitchy.github.io/mina-trip-advent-01/b/"><meta property=og:image content="https://yukitchy.github.io/mina-trip-advent-01/shots/og-b.jpg"><meta name=twitter:card content=summary_large_image>
+<title>B · The map fills in — Japan 2027</title><link rel=icon href=../favicon.png><link rel=stylesheet href=../shared/base.css>
+<style>
+body{background:#fff}
+.app{display:grid;grid-template-columns:1fr 380px;min-height:calc(100vh - 37px)}
+.mapbox{position:relative;padding:40px 32px;display:flex;flex-direction:column}
+.mapbox h1{font:400 56px/1 var(--serif)}
+.mapbox h1 i{color:var(--red)}
+.mapbox .k{color:var(--sub);font-size:15px;margin-top:8px}
+.map{position:relative;margin:auto 0;width:100%}
+.map svg{width:100%;height:auto;display:block}
+.route{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:6 6}
+.pin circle{fill:var(--red);stroke:#fff;stroke-width:3}
+.pin text{font:600 15px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.pin.new circle{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{r:0}}
+.side{border-left:1px solid var(--line);padding:32px 28px;overflow:auto;max-height:calc(100vh - 37px);position:sticky;top:37px}
+.clue{border:2px solid var(--ink);border-radius:8px;padding:20px;margin-bottom:28px}
+.clue em{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-style:normal}
+.clue h2{font:400 30px/1.1 var(--serif);margin:8px 0 16px}
+.clue button{width:100%;padding:14px;background:var(--ink);color:#fff;border-radius:6px;font-weight:600}
+.clue img{border-radius:4px;aspect-ratio:3/2;object-fit:cover;width:100%;margin-bottom:14px}
+.clue p{margin-bottom:10px}
+.list h3{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.list li{list-style:none;display:grid;grid-template-columns:28px 56px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li b{font:400 22px var(--serif);color:var(--sub)}
+.list li img{width:56px;height:40px;object-fit:cover;border-radius:3px}
+.list li span{font-size:15px;font-weight:500;line-height:1.3}
+.list li small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.list .lock{color:#B9B3A8}
+.list .lock i{width:56px;height:40px;border-radius:3px;background:repeating-linear-gradient(45deg,#F2EFE9 0 6px,#E9E5DD 6px 12px)}
+@media(max-width:860px){.pin text{font-size:34px;stroke-width:10px}.pin circle{r:16px;stroke-width:5}.route{stroke-width:5;stroke-dasharray:12 10}.app{display:block}.mapbox{padding:24px 16px 8px}.mapbox h1{font-size:40px}.map{margin-top:16px}.side{border:0;max-height:none;position:static;padding:8px 16px 48px}}
+</style></head><body>
+<div class=app>
+ <section class=mapbox><h1>Where are we <i>going?</i></h1><p class=k id=k></p><div class=map id=map></div></section>
+ <aside class=side><div class=clue id=clue></div><div class=list><h3>Found so far</h3><ul id=list></ul></div></aside>
+</div>
+<script src=../shared/data.js></script><script src=../shared/preview.js></script>
+<script>
+let base='',fresh=0;
+fetch('map.svg').then(r=>r.text()).then(t=>{base=t.match(/<path[^>]*\/>/)[0];render()});
+function drawMap(){const seen=DOORS.filter(d=>ADV.isOpen(d.n)&&d.xy),pts=[],names={};
+ seen.forEach(d=>{const l=pts[pts.length-1];if(!l||l[0]!==d.xy[0]||l[1]!==d.xy[1])pts.push(d.xy);names[d.place]=names[d.place]||d});
+ const pins=[...new Map(seen.map(d=>[d.place,d])).values()];
+ document.getElementById('map').innerHTML=`<svg viewBox="0 0 1000 520">${base}
+ ${pts.length>1?`<path class=route d="M${pts.map(p=>p.join(',')).join('L')}"/>`:''}
+ ${pins.map(d=>`<g class="pin${d.n===fresh?' new':''}"><circle cx=${d.xy[0]} cy=${d.xy[1]} r=9 /><text x=${d.xy[0]} y=${d.xy[1]} dx="0.9em" dy="${d.place==='Osaka'?'1.2em':d.place==='Kyoto'?'-0.4em':'0.35em'}">${d.place}</text></g>`).join('')}</svg>`}
+function render(){if(!base)return;drawMap();const t=DOORS[ADV.day-1],o=ADV.isOpen(t.n),c=document.getElementById('clue');
+ document.getElementById('k').textContent=`${DOORS.filter(d=>ADV.isOpen(d.n)).length} of ${DOORS.length} found. ${ADV.daysLeft()-1} days until we fly.`;
+ c.innerHTML=o?`<em>Clue ${t.n} · ${t.place}</em><h2>${t.title}</h2><img src="../img/${t.img}.jpg" alt=""><p>${t.line}</p><p class=credit>Photo: <a href="${t.credit.url}" target=_blank>${t.credit.by}</a>, ${t.credit.lic}</p>`
+ :`<em>Today's clue · ${ADV.fmt(t.unlock)}</em><h2>“${t.hint}”</h2><button id=go>Reveal it on the map</button>`;
+ const g=document.getElementById('go');if(g)g.onclick=()=>{ADV.open(t.n);fresh=t.n;render()};
+ document.getElementById('list').innerHTML=DOORS.map(d=>ADV.isOpen(d.n)?`<li><b>${d.n}</b><img src="../img/${d.img}.jpg" alt=""><span>${d.title}<small>${d.place}</small></span></li>`:`<li class=lock><b>${d.n}</b><i></i><span>${d.n===ADV.day?'Waiting for you':'Opens '+ADV.fmt(d.unlock)}</span></li>`).join('')}
+ADV.on(()=>{fresh=0;render()});
+</script></body></html>

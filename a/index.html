@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta property=og:type content=website><meta property=og:title content="A · Door wall — Japan 2027"><meta property=og:url content="https://yukitchy.github.io/mina-trip-advent-01/a/"><meta property=og:image content="https://yukitchy.github.io/mina-trip-advent-01/shots/og-a.jpg"><meta name=twitter:card content=summary_large_image>
+<title>A · Door wall — Japan 2027</title><link rel=icon href=../favicon.png><link rel=stylesheet href=../shared/base.css>
+<style>
+.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px}
+.head h1{font:400 clamp(44px,7vw,84px)/.95 var(--serif);letter-spacing:-.01em}
+.head h1 i{color:var(--red)}
+.head p{max-width:300px;color:var(--sub);font-size:15px}
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.cell{position:relative;aspect-ratio:3/4;perspective:900px}
+.in{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:#ddd}
+.in img{width:100%;height:100%;object-fit:cover}
+.in span{position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 6px #0008}
+.door{position:absolute;inset:0;border-radius:6px;background:#fff;border:1px solid var(--line);transform-origin:left center;transition:transform .9s cubic-bezier(.2,.7,.2,1),box-shadow .9s;display:flex;flex-direction:column;justify-content:space-between;padding:12px;text-align:left;backface-visibility:hidden}
+.door b{font:400 44px/1 var(--serif)}
+.door small{font-size:12px;color:var(--sub)}
+.door.lock{background:var(--paper);color:#B9B3A8}
+.door.lock small{color:#B9B3A8}
+.door.today{border:2px solid var(--red)}
+.door.today small{color:var(--red);font-weight:600}
+.cell.open .door{transform:rotateY(-104deg);box-shadow:8px 0 20px #0002;pointer-events:none}
+.sheet{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#1B1A18cc;padding:24px}
+.sheet.on{display:grid}
+.card{background:#fff;max-width:720px;width:100%;border-radius:8px;overflow:hidden}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.card div{padding:24px 28px 28px}
+.card em{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-style:normal}
+.card h2{font:400 44px/1.05 var(--serif);margin:6px 0 10px}
+.card p{font-size:17px}
+.card .credit{margin-top:16px}
+.card button{float:right;margin:-8px -8px 0 0;font-size:14px;color:var(--sub)}
+@media(max-width:720px){.wrap{padding:32px 16px 56px}.head{display:block}.head p{margin-top:12px}.wall{grid-template-columns:repeat(3,1fr);gap:8px}.door b{font-size:36px}.card h2{font-size:34px}.card div{padding:20px}}
+</style></head><body>
+<div class=wrap>
+ <header class=head><h1>Japan, <i>one door</i><br>at a time.</h1><p>One door opens each day until we fly. Open today's door, then try to guess tomorrow's.</p></header>
+ <main class=wall id=wall></main>
+</div>
+<div class=sheet id=sheet><article class=card><img alt=""><div><button>Close</button><em></em><h2></h2><p></p><p class=credit></p></div></article></div>
+<script src=../shared/data.js></script><script src=../shared/preview.js></script>
+<script>
+const W=document.getElementById('wall'),S=document.getElementById('sheet');
+function show(d){const c=S.querySelector('.card');c.querySelector('img').src='../img/'+d.img+'.jpg';c.querySelector('em').textContent=`Door ${d.n} · ${d.place}`;c.querySelector('h2').textContent=d.title;c.querySelector('p').textContent=d.line;c.querySelector('.credit').innerHTML=`Photo: <a href="${d.credit.url}" target=_blank>${d.credit.by}</a>, ${d.credit.lic}`;S.classList.add('on')}
+S.onclick=e=>{if(e.target===S||e.target.tagName==='BUTTON')S.classList.remove('on')};
+function render(){W.innerHTML=DOORS.map(d=>{const o=ADV.isOpen(d.n),t=d.n===ADV.day,l=!ADV.canOpen(d.n);
+ return `<div class="cell${o?' open':''}" data-n=${d.n}><button class=in aria-label="${d.title}"><img src="../img/${d.img}.jpg" alt="" loading=lazy><span>${d.title}</span></button>
+ <button class="door${l?' lock':''}${t&&!o?' today':''}" ${l?'disabled':''}><b>${d.n}</b><small>${t&&!o?'Open today':ADV.fmt(d.unlock)}</small></button></div>`}).join('');}
+W.onclick=e=>{const c=e.target.closest('.cell');if(!c)return;const d=DOORS[c.dataset.n-1];
+ if(e.target.closest('.door')){if(ADV.open(d.n)){c.classList.add('open');setTimeout(()=>show(d),700)}}else show(d)};
+render();ADV.on(render);
+</script></body></html>

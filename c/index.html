@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta property=og:type content=website><meta property=og:title content="C · Countdown cards — Japan 2027"><meta property=og:url content="https://yukitchy.github.io/mina-trip-advent-01/c/"><meta property=og:image content="https://yukitchy.github.io/mina-trip-advent-01/shots/og-c.jpg"><meta name=twitter:card content=summary_large_image>
+<title>C · Countdown cards — Japan 2027</title><link rel=icon href=../favicon.png><link rel=stylesheet href=../shared/base.css>
+<style>
+body{background:var(--red);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:48px 24px 64px;display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:center}
+.count .num{font:400 clamp(140px,22vw,260px)/.8 var(--serif);letter-spacing:-.03em}
+.count .lab{font:400 40px/1.05 var(--serif);margin-top:12px}
+.count p{margin-top:24px;max-width:340px;opacity:.85}
+.stage{perspective:1400px}
+.card{position:relative;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.8,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 30px 60px -20px #0006;overflow:hidden;display:flex;flex-direction:column}
+.front{padding:28px;justify-content:space-between}
+.front em,.back em{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-style:normal}
+.front h2{font:400 38px/1.1 var(--serif)}
+.front ol{list-style:none;border-top:1px solid var(--line)}
+.front li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;display:flex;gap:12px}
+.front li b{color:var(--red);font-weight:600}
+.front button{padding:16px;background:var(--ink);color:#fff;border-radius:8px;font-weight:600}
+.back{transform:rotateY(180deg)}
+.back img{height:52%;object-fit:cover;width:100%}
+.back div{padding:22px 26px;display:flex;flex-direction:column;flex:1}
+.back h2{font:400 36px/1.05 var(--serif);margin:6px 0 8px}
+.back .credit{margin-top:auto}
+.deck{grid-column:1/-1;border-top:1px solid #ffffff55;padding-top:20px}
+.deck h3{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(18,1fr);gap:6px}
+.row i{aspect-ratio:5/7;border-radius:4px;background:#ffffff26;background-size:cover;background-position:center;outline:1px solid #ffffff40}
+.row i.got{outline:0}
+.row i.now{outline:2px solid #fff}
+@media(max-width:860px){.wrap{display:block;padding:28px 18px 48px}.count{display:flex;align-items:end;gap:14px;margin-bottom:24px}.count .num{font-size:120px}.count .lab{font-size:28px;margin:0 0 8px}.count p{display:none}.front h2{font-size:30px}.back h2{font-size:30px}.deck{margin-top:32px}.row{grid-template-columns:repeat(9,1fr)}}
+</style></head><body>
+<div class=wrap>
+ <section class=count><div class=num id=num></div><div class=lab>days<br>to Japan</div><p>Every morning there is a new card. Read the clue, do the mission together, then flip it.</p></section>
+ <section class=stage><div class=card id=card></div></section>
+ <section class=deck><h3 id=dh></h3><div class=row id=row></div></section>
+</div>
+<script src=../shared/data.js></script><script src=../shared/preview.js></script>
+<script>
+function render(){const t=DOORS[ADV.day-1],o=ADV.isOpen(t.n),c=document.getElementById('card');
+ document.getElementById('num').textContent=ADV.daysLeft();
+ c.className='card'+(o?' flip':'');
+ c.innerHTML=`<div class="face front"><em>Card ${t.n} of ${DOORS.length} · ${ADV.fmt(t.unlock)}</em><h2>“${t.hint}”</h2>
+ <ol><li><b>1</b>Everyone makes one guess.</li><li><b>2</b>Find it on a map of Japan.</li><li><b>3</b>Closest guess picks dinner.</li></ol><button id=flip>Flip the card</button></div>
+ <div class="face back"><img src="../img/${t.img}.jpg" alt=""><div><em>${t.label}</em><h2>${t.title}</h2><p>${t.line}</p><p class=credit>Photo: <a href="${t.credit.url}" target=_blank>${t.credit.by}</a>, ${t.credit.lic}</p></div></div>`;
+ document.getElementById('flip').onclick=()=>{ADV.open(t.n);c.classList.add('flip');deck()};deck()}
+function deck(){const got=DOORS.filter(d=>ADV.isOpen(d.n)).length;document.getElementById('dh').textContent=`Your cards · ${got} of ${DOORS.length}`;
+ document.getElementById('row').innerHTML=DOORS.map(d=>ADV.isOpen(d.n)?`<i class=got style="background-image:url(../img/${d.img}.jpg)" title="${d.title}"></i>`:`<i class="${d.n===ADV.day?'now':''}"></i>`).join('')}
+render();ADV.on(render);
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta property=og:type content=website><meta property=og:title content="D · Scratch tickets — Japan 2027"><meta property=og:url content="https://yukitchy.github.io/mina-trip-advent-01/d/"><meta property=og:image content="https://yukitchy.github.io/mina-trip-advent-01/shots/og-d.jpg"><meta name=twitter:card content=summary_large_image>
+<title>D · Scratch tickets — Japan 2027</title><link rel=icon href=../favicon.png><link rel=stylesheet href=../shared/base.css>
+<style>
+body{background:#EFEBE3}
+.wrap{max-width:720px;margin:0 auto;padding:48px 20px 72px}
+h1{font:400 64px/.95 var(--serif);text-align:center}
+.sub{text-align:center;color:var(--sub);margin:12px 0 40px}
+.t{display:grid;grid-template-columns:120px 1fr;background:#fff;border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden}
+.t::before,.t::after{content:'';position:absolute;left:111px;width:18px;height:18px;border-radius:50%;background:#EFEBE3}
+.t::before{top:-9px}.t::after{bottom:-9px}
+.stub{border-right:2px dashed var(--line);padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.stub small{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.stub b{font:400 48px/1 var(--serif)}
+.stub span{font-size:13px;color:var(--sub)}
+.body{position:relative;min-height:150px;display:grid;grid-template-columns:44% 1fr}
+.body img{width:100%;height:100%;object-fit:cover}
+.body div{padding:18px 20px}
+.body em{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-style:normal}
+.body h2{font:400 30px/1.05 var(--serif);margin:4px 0 6px}
+.body p{font-size:15px}
+.body .credit{margin-top:8px;font-size:11px}
+.lock{opacity:.55}.lock .body{display:flex;align-items:center;padding:0 20px;color:var(--sub);font-size:15px}
+.today{outline:2px solid var(--red)}
+.today .stub small,.today .stub b{color:var(--red)}
+.today canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.today .tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-weight:600;color:#fff;letter-spacing:.06em;text-shadow:0 1px 2px #0004;text-align:center}
+.today .tip i{display:block;font:italic 400 22px/1.2 var(--serif);letter-spacing:0;margin-top:6px;max-width:340px}
+@media(max-width:600px){h1{font-size:44px}.t{grid-template-columns:76px 1fr}.t::before,.t::after{left:67px}.stub{padding:14px 10px}.stub b{font-size:36px}.stub span{display:none}.body{grid-template-columns:1fr;min-height:120px}.body img{aspect-ratio:16/9;height:auto}.body h2{font-size:26px}}
+</style></head><body>
+<div class=wrap><h1>Tickets to Japan</h1><p class=sub>One new ticket every day. Scratch it to see where it goes.</p><main id=list></main></div>
+<script src=../shared/data.js></script><script src=../shared/preview.js></script>
+<script>
+const L=document.getElementById('list');
+const stub=d=>`<div class=stub><small>Ticket</small><b>${d.n}</b><span>${ADV.fmt(d.unlock)}</span></div>`;
+const inner=d=>`<img src="../img/${d.img}.jpg" alt=""><div><em>${d.label}</em><h2>${d.title}</h2><p>${d.line}</p><p class=credit>Photo: <a href="${d.credit.url}" target=_blank>${d.credit.by}</a>, ${d.credit.lic}</p></div>`;
+function render(){const ord=[...DOORS].filter(d=>d.n<=ADV.day).reverse(),rest=DOORS.length-ADV.day;
+ L.innerHTML=ord.map(d=>{const o=ADV.isOpen(d.n);
+ if(o)return `<article class=t>${stub(d)}<div class=body>${inner(d)}</div></article>`;
+ if(d.n===ADV.day)return `<article class="t today">${stub(d)}<div class=body>${inner(d)}<canvas></canvas><p class=tip>SCRATCH HERE<i>“${d.hint}”</i></p></div></article>`;
+ }).join('')+(rest?`<article class="t lock"><div class=stub><small>Still sealed</small><b>${rest}</b><span>more</span></div><div class=body>Next ticket: ${ADV.fmt(DOORS[ADV.day].unlock)}</div></article>`:'');
+ const cv=L.querySelector('canvas');if(cv)scratch(cv,DOORS[ADV.day-1])}
+function scratch(cv,d){const r=cv.getBoundingClientRect(),x=cv.getContext('2d'),k=devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;x.scale(k,k);
+ const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#B9B4AA');g.addColorStop(.5,'#D9D5CC');g.addColorStop(1,'#A9A397');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+ x.globalCompositeOperation='destination-out';x.lineWidth=44;x.lineCap='round';let down=0,last;
+ const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ cv.onpointerdown=e=>{down=1;last=pos(e);cv.setPointerCapture(e.pointerId);cv.nextElementSibling.style.opacity=0};
+ cv.onpointermove=e=>{if(!down)return;const p=pos(e);x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};
+ cv.onpointerup=()=>{down=0;const a=x.getImageData(0,0,cv.width,cv.height).data;let c=0;for(let i=3;i<a.length;i+=64)c+=a[i]===0;
+  if(c/(a.length/64)>.45){cv.style.transition='opacity .6s';cv.style.opacity=0;ADV.open(d.n);setTimeout(render,700)}}}
+render();ADV.on(render);addEventListener('resize',()=>{const cv=L.querySelector('canvas');if(cv)scratch(cv,DOORS[ADV.day-1])});
+</script></body></html>
